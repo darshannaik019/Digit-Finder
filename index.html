@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CODE BREAKER // Cyber Decryption Terminal</title>
+  <!-- Google Fonts for futuristic look -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Orbitron:wght@400;600;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Canvas for Confetti -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Animated Grid Background -->
+  <div class="grid-bg"></div>
+  <div class="scanlines"></div>
+
+  <div class="app-container">
+    <!-- Top Action Bar -->
+    <header class="top-bar">
+      <button class="icon-btn" id="help-trigger" title="How to Play">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+      </button>
+      <button class="icon-btn" id="stats-trigger" title="Game Statistics">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+      </button>
+      <div class="logo-text">DECRYPT_TERM</div>
+      <button class="icon-btn" id="sound-toggle" title="Toggle Sound">
+        <svg id="sound-on-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
+        <svg id="sound-off-icon" class="hidden" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>
+      </button>
+    </header>
+
+    <!-- Main Title -->
+    <div class="title-section">
+      <h1 class="terminal-title">CODE_BREAKER</h1>
+      <p class="subtitle">Bypassing security firewall. Crack the passcode.</p>
+    </div>
+
+    <!-- Configuration/Settings Bar -->
+    <div class="settings-panel">
+      <span class="panel-label">CODE_LENGTH:</span>
+      <div class="difficulty-selector">
+        <button class="diff-btn" data-length="3">3 DIGITS</button>
+        <button class="diff-btn active" data-length="4">4 DIGITS</button>
+        <button class="diff-btn" data-length="5">5 DIGITS</button>
+      </div>
+    </div>
+
+    <div class="game-layout">
+      <!-- Main Game Terminal Card -->
+      <div class="game-card">
+        <!-- Visual Digit Slots -->
+        <div class="input-display-wrapper">
+          <label class="terminal-label">CURRENT GUESS</label>
+          <div class="digit-slots" id="digit-slots">
+            <!-- Dynamically populated slots -->
+          </div>
+        </div>
+
+        <!-- Virtual Keypad -->
+        <div class="terminal-keypad" id="terminal-keypad">
+          <button class="key-btn" data-key="1">1</button>
+          <button class="key-btn" data-key="2">2</button>
+          <button class="key-btn" data-key="3">3</button>
+          <button class="key-btn" data-key="4">4</button>
+          <button class="key-btn" data-key="5">5</button>
+          <button class="key-btn" data-key="6">6</button>
+          <button class="key-btn" data-key="7">7</button>
+          <button class="key-btn" data-key="8">8</button>
+          <button class="key-btn" data-key="9">9</button>
+          <button class="key-btn action-key" data-key="backspace" title="Delete">⌫</button>
+          <button class="key-btn" data-key="0">0</button>
+          <button class="key-btn action-key submit-key" id="submit-guess" title="Submit Guess">✓</button>
+        </div>
+
+        <!-- System Controls -->
+        <div class="system-controls">
+          <button id="reset-game" class="btn btn-secondary">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="spin-icon"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path></svg>
+            SYS_RESET
+          </button>
+        </div>
+      </div>
+
+      <!-- Feedbacks and History Panel -->
+      <div class="log-card">
+        <!-- Live Status Display -->
+        <div class="status-monitor">
+          <span class="pulse-indicator"></span>
+          <span class="status-text" id="status-display">TERMINAL ACTIVE: AWAITING INPUT</span>
+        </div>
+
+        <!-- Logs/History Sections -->
+        <div class="terminal-logs">
+          <div class="log-section">
+            <h3>TRANSMISSION HISTORY</h3>
+            <div class="history-list-wrapper">
+              <div class="history-header">
+                <span>GUESS</span>
+                <span class="results-col">DECRYPTION FEEDBACK</span>
+              </div>
+              <ul id="history-list" class="cyber-list">
+                <!-- Dynamically generated logs -->
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HOW TO PLAY MODAL -->
+  <div class="modal-overlay" id="help-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>SECURITY PROTOCOL: HOW TO PLAY</h2>
+        <button class="close-btn">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p>Your objective is to guess a secret code consisting of unique digits (no duplicates allowed).</p>
+        <div class="instruction-box">
+          <h3>FEEDBACK DECODING</h3>
+          <p>For each guess, the terminal analyzes your input and returns security feedback:</p>
+          <ul>
+            <li>
+              <span class="badge badge-bulls">BULLS (Perfect)</span> 
+              Digits that are correct and in the <strong>exact right position</strong>.
+            </li>
+            <li>
+              <span class="badge badge-cows">COWS (Misplaced)</span> 
+              Digits that are correct but in the <strong>wrong position</strong>.
+            </li>
+          </ul>
+        </div>
+        <div class="example-box">
+          <h3>EXAMPLE</h3>
+          <p>If the secret code is <strong class="glow-text">5 2 9 1</strong>:</p>
+          <ul>
+            <li>Guessing <strong class="glow-text">5 8 1 3</strong> gives: <strong>1 Bull</strong> (5 is in correct place) and <strong>1 Cow</strong> (1 is misplaced).</li>
+            <li>Guessing <strong class="glow-text">1 2 9 5</strong> gives: <strong>2 Bulls</strong> (2, 9 are correct) and <strong>2 Cows</strong> (1, 5 are misplaced).</li>
+          </ul>
+        </div>
+        <p>Select your preferred difficulty (3, 4, or 5 digits) using the code length selectors at the top.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- STATISTICS MODAL -->
+  <div class="modal-overlay" id="stats-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>TERMINAL ANALYTICS</h2>
+        <button class="close-btn">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <span class="stat-value" id="stats-played">0</span>
+            <span class="stat-label">SESSIONS</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-value" id="stats-winrate">0%</span>
+            <span class="stat-label">SUCCESS RATE</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-value" id="stats-streak">0</span>
+            <span class="stat-label">CURR STREAK</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-value" id="stats-maxstreak">0</span>
+            <span class="stat-label">MAX STREAK</span>
+          </div>
+        </div>
+
+        <div class="difficulty-stats-section">
+          <h3>BEST ATTEMPTS BY CODE LENGTH</h3>
+          <div class="diff-stats-grid">
+            <div class="diff-stat-item">
+              <span class="diff-name">3 Digits</span>
+              <span class="diff-val" id="best-3">--</span>
+            </div>
+            <div class="diff-stat-item">
+              <span class="diff-name">4 Digits</span>
+              <span class="diff-val" id="best-4">--</span>
+            </div>
+            <div class="diff-stat-item">
+              <span class="diff-name">5 Digits</span>
+              <span class="diff-val" id="best-5">--</span>
+            </div>
+          </div>
+        </div>
+
+        <button id="clear-stats-btn" class="btn btn-danger">CLEAR DATABASE LOGS</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Legacy elements mapped for backward compatibility / reference in script.js logic if needed -->
+  <div style="display:none;">
+    <input type="text" id="guess" />
+    <button id="submit"></button>
+    <button id="reset"></button>
+    <ul id="feedback-list"></ul>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
